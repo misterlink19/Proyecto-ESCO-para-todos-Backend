@@ -1,0 +1,42 @@
+package es.uah.acuario.escoparatodos.service.impl;
+
+import es.uah.acuario.escoparatodos.model.Usuario;
+import es.uah.acuario.escoparatodos.repository.UsuarioRepository;
+import es.uah.acuario.escoparatodos.service.UsuarioService;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class UsuarioServiceImpl implements UsuarioService, UserDetailsService {
+    private final UsuarioRepository repo;
+    private final PasswordEncoder encoder;
+
+    public UsuarioServiceImpl(UsuarioRepository repo, PasswordEncoder encoder) {
+        this.repo = repo;
+        this.encoder = encoder;
+    }
+
+    @Override
+    public Usuario registrar(Usuario usuario) {
+        usuario.setPassword(encoder.encode(usuario.getPassword()));
+        return repo.save(usuario);
+    }
+
+    @Override
+    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+        Usuario u = repo.findByEmail(email).orElseThrow(() -> new UsernameNotFoundException("No existe"));
+        return new User(u.getEmail(), u.getPassword(), List.of(new SimpleGrantedAuthority("ROLE_" + u.getRol())));
+    }
+
+    @Override
+    public UserDetails cargarPorEmail(String email) {
+        return loadUserByUsername(email);
+    }
+}

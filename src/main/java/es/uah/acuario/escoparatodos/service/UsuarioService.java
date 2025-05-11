@@ -1,0 +1,10 @@
+package es.uah.acuario.escoparatodos.service;
+
+import es.uah.acuario.escoparatodos.model.Usuario;
+import org.springframework.security.core.userdetails.UserDetails;
+
+public interface UsuarioService {
+    Usuario registrar(Usuario usuario);
+    UserDetails cargarPorEmail(String email);
+}
+
