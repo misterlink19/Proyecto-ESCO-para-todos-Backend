@@ -1,6 +1,6 @@
-package es.uah.acuario.escoparatodos.security.jwt.impl;
+package es.uah.acuario.escoparatodos.config.security.jwt.impl;
 
-import es.uah.acuario.escoparatodos.security.jwt.JwtUtil;
+import es.uah.acuario.escoparatodos.config.security.jwt.JwtUtil;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 

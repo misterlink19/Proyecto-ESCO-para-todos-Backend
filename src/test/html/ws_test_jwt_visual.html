@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Prueba WebSocket STOMP + JWT</title>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 600px; margin: auto; }
+        input, button { margin: 10px 0; padding: 8px; width: 100%; box-sizing: border-box; }
+        ul#messages { background: #f4f4f4; padding: 10px; list-style: none; max-height: 300px; overflow-y: auto; }
+        pre { background-color: #eef; padding: 10px; border-left: 3px solid #88f; }
+    </style>
+</head>
+<body>
+
+<h2>Herramienta de Pruebas WebSocket STOMP + JWT</h2>
+
+<p>Esta herramienta permite a los desarrolladores probar el sistema de mensajería WebSocket de la aplicación.<br>
+Conecta al endpoint WebSocket, se autentica usando un token JWT y escucha mensajes de un foro.</p>
+
+<h3>📝 Instrucciones</h3>
+<ol>
+    <li>Obtén un token JWT válido usando el endpoint de login o herramienta de autenticación.</li>
+    <li>Pega el token en el campo correspondiente (no es necesario escribir "Bearer").</li>
+    <li>Introduce el ID del foro al que quieres conectarte (por ejemplo: <code>1</code>).</li>
+    <li>Haz clic en <strong>Conectar</strong>.</li>
+    <li>Escribe un mensaje y haz clic en <strong>Enviar mensaje</strong>.</li>
+    <li>Los mensajes recibidos por ese foro aparecerán abajo en tiempo real.</li>
+</ol>
+
+<h3>⚙️ Configuración técnica</h3>
+<pre>
+WebSocket URL: ws://localhost:8080/ws
+Endpoint para enviar: /app/foros/{forumId}
+Suscripción:          /topic/foros/{forumId}
+</pre>
+
+<label><strong>Token JWT:</strong></label>
+<input type="text" id="jwt" placeholder="Pega aquí tu token JWT">
+
+<label><strong>ID del foro:</strong></label>
+<input type="number" id="forumId" value="1">
+
+<label><strong>Mensaje:</strong></label>
+<input type="text" id="message" placeholder="Escribe tu mensaje aquí">
+
+<button id="connectBtn" onclick="connect()">Conectar</button>
+<button id="sendBtn" onclick="sendMessage()" disabled>Enviar mensaje</button>
+
+<h3>📨 Mensajes recibidos</h3>
+<ul id="messages"></ul>
+
+<script>
+    let stompClient;
+
+    function connect() {
+        const jwt = document.getElementById("jwt").value;
+        const socket = new WebSocket("ws://localhost:8080/ws");
+
+        stompClient = Stomp.over(socket);
+        stompClient.debug = null;
+
+        stompClient.connect({ Authorization: "Bearer " + jwt }, function (frame) {
+            log("✅ Conectado: " + frame);
+
+            const forumId = document.getElementById("forumId").value;
+            stompClient.subscribe("/topic/foros/" + forumId, function (message) {
+                const msg = JSON.parse(message.body);
+                const timestamp = new Date(msg.timestamp || new Date()).toLocaleString();
+                const username = msg.username || 'Desconocido';
+                const content = msg.content || msg.contenido || '[Sin contenido]';
+
+                log(`📥 ${username} [${timestamp}]: ${content}`);
+            });
+
+            document.getElementById("sendBtn").disabled = false;
+        }, function (error) {
+            log("❌ Error de conexión: " + error);
+        });
+    }
+
+    function sendMessage() {
+        const forumId = document.getElementById("forumId").value;
+        const content = document.getElementById("message").value;
+
+        stompClient.send("/app/foros/" + forumId, {}, JSON.stringify({
+            content: content // o 'contenido' si el backend lo requiere
+        }));
+
+        log("📤 Tú: " + content);
+        document.getElementById("message").value = "";
+    }
+
+    function log(text) {
+        const li = document.createElement("li");
+        li.textContent = text;
+        document.getElementById("messages").appendChild(li);
+    }
+</script>
+
+</body>
+</html>
