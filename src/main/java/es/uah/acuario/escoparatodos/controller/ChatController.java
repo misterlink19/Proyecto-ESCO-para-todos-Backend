@@ -2,32 +2,32 @@ package es.uah.acuario.escoparatodos.controller;
 
 import es.uah.acuario.escoparatodos.dto.MessageRequestDTO;
 import es.uah.acuario.escoparatodos.dto.MessageResponseDTO;
-import es.uah.acuario.escoparatodos.model.Foro;
-import es.uah.acuario.escoparatodos.model.Mensaje;
-import es.uah.acuario.escoparatodos.model.MensajeId;
-import es.uah.acuario.escoparatodos.repository.ForoRepository;
-import es.uah.acuario.escoparatodos.repository.MensajeRepository;
-import org.springframework.http.HttpStatus;
+import es.uah.acuario.escoparatodos.dto.NotificacionDTO;
+import es.uah.acuario.escoparatodos.model.Usuario;
+import es.uah.acuario.escoparatodos.service.ForoService;
+import es.uah.acuario.escoparatodos.service.LogService;
 import org.springframework.messaging.handler.annotation.DestinationVariable;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.messaging.handler.annotation.SendTo;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.security.Principal;
-import java.time.LocalDateTime;
+import java.util.List;
 
 @Controller
 public class ChatController {
+    
+    private final ForoService foroService;
+    private final LogService logService;
+    private final SimpMessagingTemplate messagingTemplate;
 
-    private final ForoRepository foroRepository;
-    private final MensajeRepository mensajeRepository;
-
-    public ChatController(ForoRepository foroRepository, MensajeRepository mensajeRepository) {
-        this.foroRepository = foroRepository;
-        this.mensajeRepository = mensajeRepository;
+    public ChatController(ForoService foroService, LogService logService, SimpMessagingTemplate messagingTemplate) {
+        this.foroService = foroService;
+        this.logService = logService;
+        this.messagingTemplate = messagingTemplate;
     }
 
     @MessageMapping("/foros/{foroId}")
@@ -36,23 +36,22 @@ public class ChatController {
                                           @DestinationVariable Long foroId,
                                           Principal principal) {
         if (principal == null || principal.getName() == null) {
+            logService.info("Se intento mandar un mensaje en un foro, sin estar autentificado");
             throw new AccessDeniedException("User not authenticated");
         }
+        MessageResponseDTO messageResponseDTO = foroService.enviarMensaje(dto, foroId, principal.getName());
 
-        Foro forum = foroRepository.findById(foroId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Forum not found"));
-
-        LocalDateTime timestamp = LocalDateTime.now();
-
-        Mensaje message = new Mensaje();
-        message.setId(new MensajeId(principal.getName(), timestamp, forum.getId()));
-        message.setContenido(dto.getContent());
-        message.setForo(forum);
-
-        mensajeRepository.save(message);
-
-        return new MessageResponseDTO(principal.getName(), dto.getContent(), timestamp);
+        List<Usuario> usuarios = foroService.getSuscriptores(foroId);
+        for (Usuario u : usuarios) {
+            if (!u.getEmail().equals(principal.getName())) {
+                messagingTemplate.convertAndSendToUser(principal.getName(), "/queue/notifications",
+                new NotificacionDTO("Nuevo mensaje en el foro \"" + foroService.obtenerForo(foroId).getTitulo()+ "\""));
+                System.out.println("Notificación enviada a " + principal.getName());
+            }
+        }
+        return messageResponseDTO;
     }
+
 
 
 

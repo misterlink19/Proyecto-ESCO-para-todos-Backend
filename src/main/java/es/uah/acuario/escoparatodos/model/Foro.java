@@ -3,6 +3,7 @@ package es.uah.acuario.escoparatodos.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -22,6 +23,15 @@ public class Foro {
     @JsonIgnore
     private List<Mensaje> mensajes;
 
+    @ManyToMany
+    @JoinTable(
+        name = "foro_suscripciones",
+        joinColumns = @JoinColumn(name = "foro_id"),
+        inverseJoinColumns  = @JoinColumn(name = "usuario_username")
+    )
+    @JsonIgnore
+    private List<Usuario> suscriptores = new ArrayList<>();
+
     public Foro() {
         this.lastUpdate = LocalDateTime.now();
     }
@@ -31,8 +41,6 @@ public class Foro {
         this.descripcion = descripcion;
         this.lastUpdate = LocalDateTime.now();
     }
-
-    // Getters y setters
 
     public Long getId() {
         return id;
@@ -72,5 +80,12 @@ public class Foro {
 
     public void setLastUpdate(LocalDateTime lastUpdate) {
         this.lastUpdate = lastUpdate;
+    }
+
+    public List<Usuario> getSuscriptores() {
+        return suscriptores;
+    }
+    public void setSuscriptores(List<Usuario> suscriptores) {
+        this.suscriptores = suscriptores;
     }
 }

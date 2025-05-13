@@ -6,6 +6,7 @@ import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageChannel;
 import org.springframework.messaging.simp.config.ChannelRegistration;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;
+import org.springframework.messaging.simp.stomp.StompCommand;
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
 import org.springframework.messaging.support.ChannelInterceptor;
 import org.springframework.messaging.support.MessageHeaderAccessor;
@@ -39,8 +40,9 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void configureMessageBroker(MessageBrokerRegistry registry) {
-        registry.enableSimpleBroker("/topic");
+        registry.enableSimpleBroker("/topic", "/queue");
         registry.setApplicationDestinationPrefixes("/app");
+        registry.setUserDestinationPrefix("/user");
     }
 
     @Override
@@ -57,15 +59,20 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                             String username = jwtUtil.extraerUsuario(token);
                             var userDetails = userDetailsService.loadUserByUsername(username);
                             var auth = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+
                             accessor.setUser(auth);
+
+                            if (accessor.getCommand() == StompCommand.CONNECT) {
+                                System.out.println("STOMP conectado como: " + username);
+                            }
+
                         } catch (Exception e) {
-                            System.err.println("Fallo al autenticar el token WebSocket: " + e.getMessage());
+                            System.err.println(" Fallo al autenticar WebSocket JWT: " + e.getMessage());
                         }
                     }
                 }
                 return message;
             }
-
         });
     }
 }

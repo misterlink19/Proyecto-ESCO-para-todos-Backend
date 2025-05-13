@@ -1,16 +1,17 @@
 package es.uah.acuario.escoparatodos.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
 
+import java.util.ArrayList;
+import java.util.List;
 
 
 @Entity
 public class Usuario {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @JsonIgnore
     private Long id;
 
 
@@ -18,9 +19,13 @@ public class Usuario {
 
     private String email;
 
+    @JsonIgnore
     private String password;
 
     private String rol;
+
+    @ManyToMany(mappedBy = "suscriptores")
+    private List<Foro> forosSuscritos = new ArrayList<>();
 
     public Usuario(Long id, String password, String rol, String email, String nombre) {
         this.id = id;
@@ -72,5 +77,13 @@ public class Usuario {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public List<Foro> getForosSuscritos() {
+        return forosSuscritos;
+    }
+
+    public void setForosSuscritos(List<Foro> forosSuscritos) {
+        this.forosSuscritos = forosSuscritos;
     }
 }
