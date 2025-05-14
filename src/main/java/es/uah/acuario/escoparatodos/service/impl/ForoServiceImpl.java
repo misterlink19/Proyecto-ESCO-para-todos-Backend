@@ -48,7 +48,7 @@ public class ForoServiceImpl implements ForoService {
     public Foro crearForo(Foro foro){
         Foro result = foroRepository.save(foro);
         logService.info("Foro creado: " +result.getTitulo());
-        return foroRepository.save(foro);
+        return result;
     }
     @Override
     public boolean eliminarForo(Long id) {

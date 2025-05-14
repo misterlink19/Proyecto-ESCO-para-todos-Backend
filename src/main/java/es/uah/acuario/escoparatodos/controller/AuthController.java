@@ -6,6 +6,7 @@ import es.uah.acuario.escoparatodos.dto.AuthResponse;
 import es.uah.acuario.escoparatodos.model.Usuario;
 import es.uah.acuario.escoparatodos.service.LogService;
 import es.uah.acuario.escoparatodos.service.UsuarioService;
+import org.hibernate.Session;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -14,6 +15,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.security.Principal;
 
 @RestController
 @RequestMapping("/auth")
