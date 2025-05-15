@@ -1,0 +1,12 @@
+es\uah\acuario\escoparatodos\model\Usuario.class
+es\uah\acuario\escoparatodos\EscoParaTodosApplication.class
+es\uah\acuario\escoparatodos\dto\AuthRequest.class
+es\uah\acuario\escoparatodos\service\impl\UsuarioServiceImpl.class
+es\uah\acuario\escoparatodos\security\jwt\JwtUtil.class
+es\uah\acuario\escoparatodos\service\UsuarioService.class
+es\uah\acuario\escoparatodos\security\config\SecurityConfig.class
+es\uah\acuario\escoparatodos\security\jwt\impl\JwtUtilImpl.class
+es\uah\acuario\escoparatodos\controller\AuthController.class
+es\uah\acuario\escoparatodos\dto\AuthResponse.class
+es\uah\acuario\escoparatodos\repository\UsuarioRepository.class
+es\uah\acuario\escoparatodos\security\jwt\JwtFilter.class
