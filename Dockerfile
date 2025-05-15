@@ -1,12 +1,13 @@
 FROM openjdk:21-jdk-slim
 
-# Usa la variable ARG que ya definiste
 ARG JAR_FILE=target/*.jar
 
-# Copia el archivo usando el nombre correcto o usa la variable
+# Copia el .jar
 COPY ${JAR_FILE} app.jar
+
+# Copia el archivo .env para dotenv
+COPY .env .env
 
 EXPOSE 8080
 
-# Corrige la ruta del JAR en el ENTRYPOINT
 ENTRYPOINT ["java", "-jar", "app.jar"]
