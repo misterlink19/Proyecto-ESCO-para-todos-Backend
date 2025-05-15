@@ -1,31 +1,41 @@
 package es.uah.acuario.escoparatodos.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
 import java.util.List;
 
-
 @Entity
+@Schema(name = "Usuario", description = "Entidad que representa a un usuario del sistema")
 public class Usuario {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @JsonIgnore
+    @Schema(description = "ID interno del usuario (oculto)", hidden = true)
     private Long id;
 
-
+    @Schema(description = "Nombre completo del usuario", example = "Javier Antoranz", required = true)
     private String nombre;
 
+    @Schema(description = "Correo electrónico del usuario", example = "escoparatodos@gmail.com", required = true)
     private String email;
 
     @JsonIgnore
+    @Schema(description = "Contraseña encriptada del usuario (oculta)", hidden = true)
     private String password;
 
+    @Schema(description = "Rol asignado al usuario", example = "ROLE_USER", required = true)
     private String rol;
 
     @ManyToMany(mappedBy = "suscriptores")
+    @Schema(description = "Foros a los que está suscrito el usuario", accessMode = Schema.AccessMode.READ_ONLY)
     private List<Foro> forosSuscritos = new ArrayList<>();
+
+    public Usuario() {
+    }
 
     public Usuario(Long id, String password, String rol, String email, String nombre) {
         this.id = id;
@@ -35,32 +45,12 @@ public class Usuario {
         this.nombre = nombre;
     }
 
-    public Usuario() {
-
+    public Long getId() {
+        return id;
     }
 
-    public String getRol() {
-        return rol;
-    }
-
-    public void setRol(String rol) {
-        this.rol = rol;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getNombre() {
@@ -71,12 +61,28 @@ public class Usuario {
         this.nombre = nombre;
     }
 
-    public Long getId() {
-        return id;
+    public String getEmail() {
+        return email;
     }
 
-    public void setId(Long id) {
-        this.id = id;
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public String getRol() {
+        return rol;
+    }
+
+    public void setRol(String rol) {
+        this.rol = rol;
     }
 
     public List<Foro> getForosSuscritos() {

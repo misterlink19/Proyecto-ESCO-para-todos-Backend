@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Documentación API ESCO PARA TODOS</title>
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist/swagger-ui.css">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to bottom, #e0f7fa, #ffffff);
+      color: #333;
+    }
+
+    header {
+      background-color: #006064;
+      color: #ffffff;
+      padding: 20px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: 1px;
+    }
+
+    header img {
+      max-height: 60px;
+    }
+
+    #swagger-ui {
+      margin: 20px auto;
+      max-width: 90%;
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    }
+
+    .swagger-ui .topbar {
+      display: none;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      font-size: 14px;
+    }
+
+    .opblock-tag.no-desc span {
+      background-color: #00838f !important;
+      color: white !important;
+    }
+
+    .opblock.opblock-get {
+      border-color: #00796b;
+    }
+
+    .opblock.opblock-post {
+      border-color: #0288d1;
+    }
+
+    .opblock.opblock-delete {
+      border-color: #c62828;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Documentación API ESCO PARA TODOS</h1>
+  <img src="/logo.png" alt="Logo ESCO">
+</header>
+
+<div id="swagger-ui"></div>
+
+<footer>
+  <p>© 2025 ESCO Para Todos | <a href="mailto:escoparatodos@gmail.com">Contacto</a></p>
+</footer>
+
+<script src="https://unpkg.com/swagger-ui-dist/swagger-ui-bundle.js"></script>
+<script>
+  SwaggerUIBundle({
+    url: "/v3/api-docs",
+    dom_id: '#swagger-ui',
+    presets: [SwaggerUIBundle.presets.apis],
+    layout: "BaseLayout",
+    tryItOutEnabled: false,
+    supportedSubmitMethods: [],
+    docExpansion: "none"
+  });
+</script>
+
+</body>
+</html>

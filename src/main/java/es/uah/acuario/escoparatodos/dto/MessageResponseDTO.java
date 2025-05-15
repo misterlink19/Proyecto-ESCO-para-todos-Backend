@@ -1,10 +1,19 @@
 package es.uah.acuario.escoparatodos.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 import java.time.LocalDateTime;
 
+@Schema(name = "MessageResponseDTO", description = "DTO que representa la respuesta de un mensaje enviado en el foro")
 public class MessageResponseDTO {
+
+    @Schema(description = "Nombre de usuario del autor del mensaje", example = "escoparatodos@gmail.com", required = true)
     private String username;
+
+    @Schema(description = "Contenido del mensaje", example = "Este es un mensaje de prueba en el foro.", required = true)
     private String content;
+
+    @Schema(description = "Fecha y hora en que se envió el mensaje", example = "2024-12-01T15:30:00", required = true)
     private LocalDateTime timestamp;
 
     public MessageResponseDTO() {}
