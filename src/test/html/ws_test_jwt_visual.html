@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Prueba WebSocket STOMP + JWT + Notificaciones</title>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 600px; margin: auto; }
+        input, button { margin: 10px 0; padding: 8px; width: 100%; box-sizing: border-box; }
+        ul#messages, ul#notifications {
+            background: #f4f4f4; padding: 10px; list-style: none;
+            max-height: 300px; overflow-y: auto; margin-bottom: 20px;
+        }
+        pre { background-color: #eef; padding: 10px; border-left: 3px solid #88f; }
+        h3 { margin-top: 40px; }
+    </style>
+</head>
+<body>
+
+<h2>🧪 Herramienta de Pruebas WebSocket STOMP + JWT + Notificaciones</h2>
+
+<p>
+    Esta herramienta permite probar el sistema de mensajería por WebSocket (chat de foros)
+    y el sistema de notificaciones privadas por usuario.
+</p>
+
+<h3>📝 Instrucciones</h3>
+<ol>
+    <li>Obtén un token JWT válido mediante login o una herramienta de autenticación.</li>
+    <li>Pega el token JWT en el campo correspondiente (sin el prefijo <code>Bearer</code>).</li>
+    <li>Especifica el ID del foro al que te quieres conectar.</li>
+    <li>Haz clic en <strong>Conectar</strong> para iniciar la conexión WebSocket.</li>
+    <li>Se establecerán dos suscripciones:
+        <ul>
+            <li><code>/topic/foros/{id}</code>: para recibir mensajes del foro.</li>
+            <li><code>/user/queue/notifications</code>: para recibir notificaciones privadas.</li>
+        </ul>
+    </li>
+    <li>Escribe un mensaje y pulsa <strong>Enviar mensaje</strong>.</li>
+</ol>
+
+<h3>ℹ️ ¿Cómo funcionan las notificaciones privadas?</h3>
+<p>
+    Cuando se recibe un nuevo mensaje en un foro, el servidor puede enviar una
+    notificación privada a otros usuarios suscritos al foro a través del canal STOMP:
+    <code>/user/queue/notifications</code>.
+</p>
+<p>
+    El mensaje se entrega únicamente al usuario autenticado asociado al WebSocket.
+    Esto se gestiona en el backend con <code>simpMessagingTemplate.convertAndSendToUser(...)</code>.
+</p>
+
+<h3>⚙️ Configuración técnica</h3>
+<pre>
+WebSocket URL:         ws://localhost:8080/ws
+Enviar mensajes a:     /app/foros/{forumId}
+Recibir mensajes de:   /topic/foros/{forumId}
+Notificaciones privadas: /user/queue/notifications
+</pre>
+
+<label><strong>Token JWT:</strong></label>
+<input type="text" id="jwt" placeholder="Pega aquí tu token JWT">
+
+<label><strong>ID del foro:</strong></label>
+<input type="number" id="forumId" value="1">
+
+<label><strong>Mensaje:</strong></label>
+<input type="text" id="message" placeholder="Escribe tu mensaje aquí">
+
+<button id="connectBtn" onclick="connect()">Conectar</button>
+<button id="sendBtn" onclick="sendMessage()" disabled>Enviar mensaje</button>
+
+<h3>📨 Mensajes del foro</h3>
+<ul id="messages"></ul>
+
+<h3>🔔 Notificaciones privadas</h3>
+<ul id="notifications"></ul>
+
+<script>
+    let stompClient;
+
+    function connect() {
+        const jwt = document.getElementById("jwt").value;
+        const socket = new WebSocket("ws://localhost:8080/ws");
+
+        stompClient = Stomp.over(socket);
+        stompClient.debug = null;
+
+        stompClient.connect({ Authorization: "Bearer " + jwt }, function (frame) {
+            logMessage("✅ Conectado: " + frame);
+
+            const forumId = document.getElementById("forumId").value;
+
+            // Suscripción al foro (mensajes públicos)
+            stompClient.subscribe("/topic/foros/" + forumId, function (message) {
+                const msg = JSON.parse(message.body);
+                const timestamp = new Date(msg.timestamp || new Date()).toLocaleString();
+                const username = msg.username || 'Desconocido';
+                const content = msg.content || msg.contenido || '[Sin contenido]';
+                logMessage(`📥 ${username} [${timestamp}]: ${content}`);
+            });
+
+            // Suscripción a notificaciones privadas
+            stompClient.subscribe("/user/queue/notifications", function (message) {
+                console.log("📨 Notificación recibida:", message.body);
+                const noti = JSON.parse(message.body);
+                const text = noti.text || '[Notificación sin texto]';
+                logNotification("🔔 " + text);
+                alert("🔔 Notificación: " + text);
+            });
+
+            document.getElementById("sendBtn").disabled = false;
+        }, function (error) {
+            logMessage("❌ Error de conexión: " + error);
+        });
+    }
+
+    function sendMessage() {
+        const forumId = document.getElementById("forumId").value;
+        const content = document.getElementById("message").value;
+
+        stompClient.send("/app/foros/" + forumId, {}, JSON.stringify({
+            content: content
+        }));
+
+        logMessage("📤 Tú: " + content);
+        document.getElementById("message").value = "";
+    }
+
+    function logMessage(text) {
+        const li = document.createElement("li");
+        li.textContent = text;
+        document.getElementById("messages").appendChild(li);
+    }
+
+    function logNotification(text) {
+        const li = document.createElement("li");
+        li.textContent = text;
+        document.getElementById("notifications").appendChild(li);
+    }
+</script>
+
+</body>
+</html>

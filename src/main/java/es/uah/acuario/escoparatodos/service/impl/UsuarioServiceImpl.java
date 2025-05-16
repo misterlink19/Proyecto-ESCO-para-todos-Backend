@@ -2,7 +2,9 @@ package es.uah.acuario.escoparatodos.service.impl;
 
 import es.uah.acuario.escoparatodos.model.Usuario;
 import es.uah.acuario.escoparatodos.repository.UsuarioRepository;
+import es.uah.acuario.escoparatodos.service.LogService;
 import es.uah.acuario.escoparatodos.service.UsuarioService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -18,6 +20,9 @@ public class UsuarioServiceImpl implements UsuarioService, UserDetailsService {
     private final UsuarioRepository repo;
     private final PasswordEncoder encoder;
 
+    @Autowired
+    private LogService logService;
+
     public UsuarioServiceImpl(UsuarioRepository repo, PasswordEncoder encoder) {
         this.repo = repo;
         this.encoder = encoder;
@@ -26,7 +31,9 @@ public class UsuarioServiceImpl implements UsuarioService, UserDetailsService {
     @Override
     public Usuario registrar(Usuario usuario) {
         usuario.setPassword(encoder.encode(usuario.getPassword()));
-        return repo.save(usuario);
+        Usuario u = repo.save(usuario);
+        logService.info("Usuario registrado exitosamente: "+u.getEmail());
+        return u;
     }
 
     @Override

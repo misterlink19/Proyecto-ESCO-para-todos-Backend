@@ -1,4 +1,4 @@
-package es.uah.acuario.escoparatodos.security.jwt;
+package es.uah.acuario.escoparatodos.config.security.jwt;
 
 public interface JwtUtil {
     String generarToken(String email);

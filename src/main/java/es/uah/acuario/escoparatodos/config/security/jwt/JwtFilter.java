@@ -1,4 +1,4 @@
-package es.uah.acuario.escoparatodos.security.jwt;
+package es.uah.acuario.escoparatodos.config.security.jwt;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -24,6 +24,12 @@ public class JwtFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
             throws ServletException, IOException {
+
+        String path = req.getRequestURI();
+        if (path.equals("/form") || path.startsWith("/auth")) {
+            chain.doFilter(req, res);
+            return;
+        }
 
         String authHeader = req.getHeader("Authorization");
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
