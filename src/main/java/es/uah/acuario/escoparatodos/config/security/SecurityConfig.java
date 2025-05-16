@@ -1,6 +1,7 @@
 package es.uah.acuario.escoparatodos.config.security;
 
 import es.uah.acuario.escoparatodos.config.security.jwt.JwtFilter;
+import org.springframework.http.HttpMethod;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
