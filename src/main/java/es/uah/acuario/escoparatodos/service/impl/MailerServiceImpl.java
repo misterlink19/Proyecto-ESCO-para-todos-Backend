@@ -11,8 +11,8 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 
 @Service
 public class MailerServiceImpl implements MailerService {
@@ -39,7 +39,7 @@ public class MailerServiceImpl implements MailerService {
         mailSender.send(mensaje);
     }
 
-   @Override
+    @Override
     public void sendMail(String destinatario, String asunto, String mensaje, String nombre) throws MessagingException, IOException {
         ClassPathResource resource = new ClassPathResource("htmlMessages/plantilla.html");
         String contenido = "";
