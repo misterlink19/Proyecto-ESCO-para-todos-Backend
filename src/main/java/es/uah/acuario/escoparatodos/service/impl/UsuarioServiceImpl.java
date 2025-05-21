@@ -1,5 +1,6 @@
 package es.uah.acuario.escoparatodos.service.impl;
 
+import es.uah.acuario.escoparatodos.dto.CrearUsuarioRequest;
 import es.uah.acuario.escoparatodos.model.Usuario;
 import es.uah.acuario.escoparatodos.repository.UsuarioRepository;
 import es.uah.acuario.escoparatodos.service.LogService;
@@ -29,12 +30,22 @@ public class UsuarioServiceImpl implements UsuarioService, UserDetailsService {
     }
 
     @Override
-    public Usuario registrar(Usuario usuario) {
-        usuario.setPassword(encoder.encode(usuario.getPassword()));
+    public Usuario registrar(CrearUsuarioRequest request) {
+        if (request.getPassword() == null || request.getPassword().isBlank()) {
+            throw new IllegalArgumentException("La contraseña no puede ser nula ni vacía");
+        }
+
+        Usuario usuario = new Usuario();
+        usuario.setNombre(request.getNombre());
+        usuario.setEmail(request.getEmail());
+        usuario.setPassword(encoder.encode(request.getPassword()));
+        usuario.setRol(request.getRol());
+
         Usuario u = repo.save(usuario);
-        logService.info("Usuario registrado exitosamente: "+u.getEmail());
+        logService.info("Usuario registrado exitosamente: " + u.getEmail());
         return u;
     }
+
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
