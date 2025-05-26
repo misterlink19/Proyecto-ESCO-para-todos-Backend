@@ -1,1 +1,3 @@
 /target/
+/.idea/
+logs/esco-app.log

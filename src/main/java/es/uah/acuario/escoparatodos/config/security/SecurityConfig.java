@@ -3,6 +3,7 @@ package es.uah.acuario.escoparatodos.config.security;
 import es.uah.acuario.escoparatodos.config.security.jwt.JwtFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -36,6 +37,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/auth/**", "/ws/**", "/ws-sockjs/**", "/form", "/", "/logo.png",
                                 "/swagger-ui/**", "/v3/api-docs/**", "/docs/index.html").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/foros", "/foros/**").permitAll() //Permitir SOLO los métodos GET para CUALQUIERA (público)
                         .anyRequest().authenticated())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(jwtFilter(), UsernamePasswordAuthenticationFilter.class);
