@@ -24,7 +24,7 @@ public class Usuario {
     private String email;
 
     @JsonIgnore
-    @Schema(description = "Contraseña encriptada del usuario (oculta)", hidden = true)
+    @Schema(description = "Contraseña encriptada del usuario (oculta)")
     private String password;
 
     @Schema(description = "Rol asignado al usuario", example = "ROLE_USER", required = true)
