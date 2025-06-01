@@ -46,6 +46,7 @@ public class AuthController {
                     )
             ),
             @ApiResponse(responseCode = "400", description = "Solicitud inválida", useReturnTypeSchema = false, content = @Content()),
+            @ApiResponse(responseCode = "403", description = "Usuario existente", useReturnTypeSchema = false, content = @Content()),
             @ApiResponse(responseCode = "500", description = "Error interno", useReturnTypeSchema = false, content = @Content())
     })
     @PostMapping("/register")
