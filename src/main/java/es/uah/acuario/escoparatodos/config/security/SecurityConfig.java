@@ -36,6 +36,7 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource())) // Habilitar CORS aquí
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/auth/**", "/ws/**", "/ws-sockjs/**", "/form", "/", "/logo.png",
                                 "/swagger-ui/**", "/v3/api-docs/**", "/docs/index.html").permitAll()
                         .requestMatchers(HttpMethod.GET, "/foros", "/foros/**").permitAll() //Permitir SOLO los métodos GET para CUALQUIERA (público)
@@ -59,7 +60,10 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:8100")); // Frontend
+        configuration.setAllowedOrigins(List.of(
+                "http://localhost:8100",
+                "https://esco-para-todos.azurewebsites.net"
+        ));// Frontend
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         configuration.setAllowCredentials(true); // Si vas a enviar cookies/tokens
