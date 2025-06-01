@@ -33,19 +33,22 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain chain(HttpSecurity http) throws Exception {
         http
-                .cors(cors -> cors.configurationSource(corsConfigurationSource())) // Habilitar CORS aquí
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(AbstractHttpConfigurer::disable)
+                .formLogin(AbstractHttpConfigurer::disable)
+                .httpBasic(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/auth/**", "/ws/**", "/ws-sockjs/**", "/form", "/", "/logo.png",
                                 "/swagger-ui/**", "/v3/api-docs/**", "/docs/index.html").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/foros", "/foros/**").permitAll() //Permitir SOLO los métodos GET para CUALQUIERA (público)
+                        .requestMatchers(HttpMethod.GET, "/foros", "/foros/**").permitAll()
                         .anyRequest().authenticated())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(jwtFilter(), UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
+
 
     @Bean
     public JwtFilter jwtFilter() {
