@@ -17,6 +17,8 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
+
 @Tag(name = "Autenticación", description = "Operaciones de login y registro")
 @RestController
 @RequestMapping("/auth")
@@ -81,4 +83,26 @@ public class AuthController {
         logService.info("Usuario logueado: " + req.getEmail());
         return ResponseEntity.ok(new AuthResponse(token,usuarioService.findByEmail(req.getEmail())));
     }
+
+    @Operation(summary = "Obtener datos del usuario autenticado", description = "Devuelve la información del usuario logueado a partir del token JWT")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Datos del usuario obtenidos correctamente",
+                    content = @Content(schema = @Schema(implementation = DatosUsuarioDTO.class), mediaType = "application/json")),
+            @ApiResponse(responseCode = "401", description = "Token inválido o no autorizado", content = @Content())
+    })
+    @GetMapping("/me")
+    public ResponseEntity<DatosUsuarioDTO> getUsuarioActual(Principal principal) {
+        if (principal == null || principal.getName() == null) {
+            return ResponseEntity.status(401).build();
+        }
+        Usuario usuario = usuarioService.findByEmail(principal.getName());
+
+        if (usuario == null) {
+            return ResponseEntity.status(404).build();
+        }
+
+        DatosUsuarioDTO dto = new DatosUsuarioDTO(usuario);
+        return ResponseEntity.ok(dto);
+    }
+
 }

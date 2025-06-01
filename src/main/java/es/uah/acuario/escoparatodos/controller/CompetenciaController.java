@@ -1,11 +1,16 @@
 package es.uah.acuario.escoparatodos.controller;
 
 import es.uah.acuario.escoparatodos.model.Competencia;
+import es.uah.acuario.escoparatodos.model.Usuario;
 import es.uah.acuario.escoparatodos.service.CompetenciaService;
+import es.uah.acuario.escoparatodos.service.UsuarioService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
 import java.util.List;
 
 @RestController
@@ -14,9 +19,11 @@ import java.util.List;
 public class CompetenciaController {
 
     private final CompetenciaService competenciaService;
+    private final UsuarioService usuarioService;
 
-    public CompetenciaController(CompetenciaService competenciaService) {
+    public CompetenciaController(CompetenciaService competenciaService, UsuarioService usuarioService) {
         this.competenciaService = competenciaService;
+        this.usuarioService = usuarioService;
     }
 
     @GetMapping
@@ -42,4 +49,26 @@ public class CompetenciaController {
     public void eliminar(@PathVariable String id) {
         competenciaService.eliminar(id);
     }
+
+    @PostMapping("/asignar")
+    @Operation(summary = "Asignar competencia a un Usuario autenticado")
+    public ResponseEntity<Void> asignarCompetencia(@RequestBody List<String> idsCompetencias, Principal principal) {
+        Usuario usuario = usuarioService.findByEmail(principal.getName());
+
+        if (usuario == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        for (String idCompetencia : idsCompetencias) {
+            Competencia competencia = competenciaService.obtenerPorId(idCompetencia);
+            if (competencia != null) {
+                usuario.getCompetencias().add(competencia);
+            }
+        }
+
+        usuarioService.save(usuario);
+
+        return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
 }

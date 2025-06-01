@@ -67,4 +67,9 @@ public class UsuarioServiceImpl implements UsuarioService, UserDetailsService {
     public Usuario findByEmail(String email) {
         return repo.findByEmail(email).orElseThrow(() -> new UsernameNotFoundException("No existe"));
     }
+
+    @Override
+    public void save(Usuario usuario) {
+        repo.save(usuario);
+    }
 }

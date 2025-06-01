@@ -5,7 +5,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Entity
 @Schema(name = "Usuario", description = "Entidad que representa a un usuario del sistema")
@@ -39,6 +41,15 @@ public class Usuario {
     @JsonIgnore
     private List<PeticionGptHistorico> historico = new ArrayList<>();
 
+    @ManyToMany
+    @JoinTable(
+            name = "usuario_competencia",
+            joinColumns = @JoinColumn(name = "usuario_id"),
+            inverseJoinColumns = @JoinColumn(name = "competencia_id")
+    )
+    @Schema(description = "Competencias que posee el usuario")
+    @JsonIgnore
+    private Set<Competencia> competencias = new HashSet<>();
 
     public Usuario() {
     }
@@ -105,4 +116,13 @@ public class Usuario {
     public void setHistorico(List<PeticionGptHistorico> historico) {
         this.historico = historico;
     }
+
+    public Set<Competencia> getCompetencias() {
+        return competencias;
+    }
+
+    public void setCompetencias(Set<Competencia> competencias) {
+        this.competencias = competencias;
+    }
+
 }
