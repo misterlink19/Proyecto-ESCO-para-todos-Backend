@@ -6,6 +6,7 @@ import es.uah.acuario.escoparatodos.model.Mensaje;
 import es.uah.acuario.escoparatodos.model.Usuario;
 import es.uah.acuario.escoparatodos.service.ForoService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -37,7 +38,7 @@ public class ForoController {
     @Operation(summary = "Obtener un foro en concreto")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Foro encontrado"),
-            @ApiResponse(responseCode = "404", description = "Foro no encontrado")
+            @ApiResponse(responseCode = "404", description = "Foro no encontrado", useReturnTypeSchema = false, content = @Content())
     })
     @GetMapping("/{id}")
     public ResponseEntity<Foro> obtenerForo(@PathVariable Long id) {
@@ -56,7 +57,7 @@ public class ForoController {
     @Operation(summary = "Eliminar un foro")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Foro eliminado"),
-            @ApiResponse(responseCode = "404", description = "Foro no encontrado")
+            @ApiResponse(responseCode = "404", description = "Foro no encontrado", useReturnTypeSchema = false, content = @Content())
     })
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminarForo(@PathVariable Long id) {
@@ -68,8 +69,8 @@ public class ForoController {
     @Operation(summary = "Suscribirse a un foro")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Suscripción exitosa"),
-            @ApiResponse(responseCode = "404", description = "Foro no encontrado"),
-            @ApiResponse(responseCode = "403", description = "Usuario no autenticado")
+            @ApiResponse(responseCode = "404", description = "Foro no encontrado", useReturnTypeSchema = false, content = @Content()),
+            @ApiResponse(responseCode = "403", description = "Usuario no autenticado", useReturnTypeSchema = false, content = @Content())
     })
     @PostMapping("/{id}/suscribirse")
     public ResponseEntity<Void> suscribirseAForo(@PathVariable Long id, Principal principal) {
@@ -91,8 +92,8 @@ public class ForoController {
     @Operation(summary = "Cancelar una suscripción")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Suscripción cancelada"),
-            @ApiResponse(responseCode = "404", description = "No se encontró la suscripción"),
-            @ApiResponse(responseCode = "403", description = "Usuario no autenticado")
+            @ApiResponse(responseCode = "404", description = "No se encontró la suscripción", useReturnTypeSchema = false, content = @Content()),
+            @ApiResponse(responseCode = "403", description = "Usuario no autenticado", useReturnTypeSchema = false, content = @Content())
     })
     @DeleteMapping("/{id}/suscripcion")
     public ResponseEntity<Void> cancelarSuscripcion(@PathVariable Long id, Principal principal) {
@@ -107,7 +108,7 @@ public class ForoController {
     @Operation(summary = "Listar mensajes de un foro")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Mensajes devueltos correctamente"),
-            @ApiResponse(responseCode = "404", description = "Foro no encontrado o sin mensajes")
+            @ApiResponse(responseCode = "404", description = "Foro no encontrado o sin mensajes", useReturnTypeSchema = false, content = @Content())
     })
     @GetMapping("/{id}/mensajes")
     public ResponseEntity<List<Mensaje>> listarMensajesDeForo(@PathVariable Long id) {

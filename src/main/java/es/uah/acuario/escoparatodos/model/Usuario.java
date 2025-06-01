@@ -32,6 +32,7 @@ public class Usuario {
 
     @ManyToMany(mappedBy = "suscriptores")
     @Schema(description = "Foros a los que está suscrito el usuario", accessMode = Schema.AccessMode.READ_ONLY)
+    @JsonIgnore
     private List<Foro> forosSuscritos = new ArrayList<>();
 
     @OneToMany(mappedBy = "usuario")

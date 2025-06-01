@@ -78,6 +78,6 @@ public class AuthController {
         authManager.authenticate(new UsernamePasswordAuthenticationToken(req.getEmail(), req.getPassword()));
         String token = jwtUtil.generarToken(req.getEmail());
         logService.info("Usuario logueado: " + req.getEmail());
-        return ResponseEntity.ok(new AuthResponse(token));
+        return ResponseEntity.ok(new AuthResponse(token,usuarioService.findByEmail(req.getEmail())));
     }
 }

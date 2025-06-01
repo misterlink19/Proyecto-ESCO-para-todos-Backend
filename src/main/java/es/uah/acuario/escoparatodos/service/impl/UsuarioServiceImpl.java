@@ -57,4 +57,9 @@ public class UsuarioServiceImpl implements UsuarioService, UserDetailsService {
     public UserDetails cargarPorEmail(String email) {
         return loadUserByUsername(email);
     }
+
+    @Override
+    public Usuario findByEmail(String email) {
+        return repo.findByEmail(email).orElseThrow(() -> new UsernameNotFoundException("No existe"));
+    }
 }

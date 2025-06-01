@@ -7,5 +7,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 public interface UsuarioService {
     Usuario registrar(CrearUsuarioRequest usuario);
     UserDetails cargarPorEmail(String email);
+    Usuario findByEmail(String email);
 }
 
