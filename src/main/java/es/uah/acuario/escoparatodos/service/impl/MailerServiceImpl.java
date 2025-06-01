@@ -11,8 +11,8 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 
 @Service
 public class MailerServiceImpl implements MailerService {
@@ -41,18 +41,30 @@ public class MailerServiceImpl implements MailerService {
 
     @Override
     public void sendMail(String destinatario, String asunto, String mensaje, String nombre) throws MessagingException, IOException {
-        ClassPathResource htmlResource = new ClassPathResource("htmlMessages/plantilla.html");
-        String contenidoHtml = Files.readString(htmlResource.getFile().toPath(), StandardCharsets.UTF_8);
-        String cuerpoFinal = contenidoHtml.replace("${contenido}", mensaje).replace("${nombre}", nombre);
+        ClassPathResource resource = new ClassPathResource("htmlMessages/plantilla.html");
+        String contenido = "";
+        try(InputStream inputStream = resource.getInputStream()){
+             contenido = new String(inputStream.readAllBytes(), StandardCharsets.UTF_8);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        String cuerpoFinal = contenido.replace("${contenido}", mensaje).replace("${nombre}", nombre);
 
         sendMailHtml(destinatario,asunto, cuerpoFinal);
     }
 
+
     @Override
     public void sendDefaultMail(String destinatario) throws MessagingException, IOException {
-        ClassPathResource htmlResource = new ClassPathResource("htmlMessages/defaultResponse.html");
-        String contenidoHtml = Files.readString(htmlResource.getFile().toPath(), StandardCharsets.UTF_8);
+        ClassPathResource resource = new ClassPathResource("htmlMessages/defaultResponse.html");
+        String contenido = "";
+        try(InputStream inputStream = resource.getInputStream()){
+            contenido = new String(inputStream.readAllBytes(), StandardCharsets.UTF_8);
 
-        sendMailHtml(destinatario,"Confirmación de solicitud recibida", contenidoHtml);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        sendMailHtml(destinatario,"Confirmación de solicitud recibida", contenido);
     }
 }
