@@ -41,7 +41,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/auth/**", "/ws/**", "/ws-sockjs/**", "/form", "/", "/logo.png",
                                 "/swagger-ui/**", "/v3/api-docs/**", "/docs/index.html").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/foros", "/foros/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/foros", "/foros/**","/competencias","/competencias/**", "/ocupaciones","/ocupaciones/**").permitAll()
+                        .requestMatchers("/auth/me").authenticated()
                         .anyRequest().authenticated())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(jwtFilter(), UsernamePasswordAuthenticationFilter.class);
@@ -65,7 +66,8 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(List.of(
                 "http://localhost:8100",
-                "https://esco-para-todos.azurewebsites.net"
+                "https://esco-para-todos.azurewebsites.net",
+                "https://happy-water-061500503.6.azurestaticapps.net"
         ));// Frontend
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
