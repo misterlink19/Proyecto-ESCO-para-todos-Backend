@@ -1,6 +1,7 @@
 package es.uah.acuario.escoparatodos.service.impl;
 
 import es.uah.acuario.escoparatodos.dto.CrearUsuarioRequest;
+import es.uah.acuario.escoparatodos.exception.UsuarioYaExisteException;
 import es.uah.acuario.escoparatodos.model.Usuario;
 import es.uah.acuario.escoparatodos.repository.UsuarioRepository;
 import es.uah.acuario.escoparatodos.service.LogService;
@@ -15,6 +16,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class UsuarioServiceImpl implements UsuarioService, UserDetailsService {
@@ -34,7 +36,10 @@ public class UsuarioServiceImpl implements UsuarioService, UserDetailsService {
         if (request.getPassword() == null || request.getPassword().isBlank()) {
             throw new IllegalArgumentException("La contraseña no puede ser nula ni vacía");
         }
-
+        Optional<Usuario> existente = repo.findByEmail(request.getEmail());
+        if (existente.isPresent()) {
+            throw new UsuarioYaExisteException("El usuario ya existe");
+        }
         Usuario usuario = new Usuario();
         usuario.setNombre(request.getNombre());
         usuario.setEmail(request.getEmail());
