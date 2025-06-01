@@ -32,7 +32,13 @@ public class Usuario {
 
     @ManyToMany(mappedBy = "suscriptores")
     @Schema(description = "Foros a los que está suscrito el usuario", accessMode = Schema.AccessMode.READ_ONLY)
+    @JsonIgnore
     private List<Foro> forosSuscritos = new ArrayList<>();
+
+    @OneToMany(mappedBy = "usuario")
+    @JsonIgnore
+    private List<PeticionGptHistorico> historico = new ArrayList<>();
+
 
     public Usuario() {
     }
@@ -91,5 +97,12 @@ public class Usuario {
 
     public void setForosSuscritos(List<Foro> forosSuscritos) {
         this.forosSuscritos = forosSuscritos;
+    }
+
+    public List<PeticionGptHistorico> getHistorico() {
+        return historico;
+    }
+    public void setHistorico(List<PeticionGptHistorico> historico) {
+        this.historico = historico;
     }
 }
