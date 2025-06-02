@@ -1,9 +1,7 @@
 package es.uah.acuario.escoparatodos.dto;
 
-import es.uah.acuario.escoparatodos.model.Competencia;
-import es.uah.acuario.escoparatodos.model.Foro;
-import es.uah.acuario.escoparatodos.model.PeticionGptHistorico;
-import es.uah.acuario.escoparatodos.model.Usuario;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import es.uah.acuario.escoparatodos.model.*;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.ArrayList;
@@ -34,6 +32,10 @@ public class DatosUsuarioDTO {
 
     @Schema(description = "Competencias que posee el usuario")
     private Set<Competencia> competencias = new HashSet<>();
+
+    @Schema(description = "Ocupaciones sugeridas")
+    @JsonIgnoreProperties(value = {"competencias"})
+    private List<Ocupacion> ocupacionesSugeridas = new ArrayList<>();
 
     public DatosUsuarioDTO(Usuario usuario) {
         if (usuario != null) {
@@ -107,5 +109,13 @@ public class DatosUsuarioDTO {
     }
     public void setCompetencias(Set<Competencia> competencias) {
         this.competencias = competencias;
+    }
+
+    public List<Ocupacion> getOcupacionesSugeridas() {
+        return ocupacionesSugeridas;
+    }
+
+    public void setOcupacionesSugeridas(List<Ocupacion> ocupacionesSugeridas) {
+        this.ocupacionesSugeridas = ocupacionesSugeridas;
     }
 }

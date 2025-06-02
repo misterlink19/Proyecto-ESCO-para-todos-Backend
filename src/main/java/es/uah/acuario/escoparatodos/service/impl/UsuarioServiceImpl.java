@@ -72,4 +72,14 @@ public class UsuarioServiceImpl implements UsuarioService, UserDetailsService {
     public void save(Usuario usuario) {
         repo.save(usuario);
     }
+
+    @Override
+    public List<Usuario> findAll() {
+        return repo.findAll();
+    }
+
+    @Override
+    public Optional<Usuario> findById(Integer id) {
+        return repo.findById(id);
+    }
 }
