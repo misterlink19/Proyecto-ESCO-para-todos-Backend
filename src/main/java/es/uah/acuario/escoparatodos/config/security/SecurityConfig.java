@@ -66,8 +66,7 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(List.of(
                 "http://localhost:8100",
-                "https://esco-para-todos.azurewebsites.net",
-                "https://happy-water-061500503.6.azurestaticapps.net"
+                "https://escoparatodos.azurewebsites.net"
         ));// Frontend
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
