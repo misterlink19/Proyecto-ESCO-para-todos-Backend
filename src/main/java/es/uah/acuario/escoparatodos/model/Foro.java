@@ -17,14 +17,22 @@ public class Foro {
     @Schema(description = "Identificador único del foro", example = "1")
     private Long id;
 
+    @Schema(description = "Fecha y hora de la creación del foro", example = "2025-05-01T10:15:30")
+    private LocalDateTime fechaCreacion;
+
     @Schema(description = "Fecha y hora de la última actualización del foro", example = "2025-05-15T12:34:56")
     private LocalDateTime lastUpdate;
 
     @Schema(description = "Título del foro", example = "Foro acerca de ESCO", required = true)
     private String titulo;
 
-    @Schema(description = "Descripción del foro", example = "Discusión sobre la proteccion de Datos", required = true)
+    @Schema(description = "Descripción del foro", example = "Discusión sobre la protección de Datos", required = true)
     private String descripcion;
+
+    @ManyToOne
+    @JoinColumn(name = "autor_username")
+    @Schema(description = "Usuario que creó el foro", required = true)
+    private Usuario autor;
 
     @OneToMany(mappedBy = "foro", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
@@ -42,15 +50,17 @@ public class Foro {
     private List<Usuario> suscriptores = new ArrayList<>();
 
     public Foro() {
+        this.fechaCreacion = LocalDateTime.now();
         this.lastUpdate = LocalDateTime.now();
     }
 
-    public Foro(String titulo, String descripcion) {
+    public Foro(String titulo, String descripcion, Usuario autor) {
         this.titulo = titulo;
         this.descripcion = descripcion;
+        this.autor = autor;
+        this.fechaCreacion = LocalDateTime.now();
         this.lastUpdate = LocalDateTime.now();
     }
-
 
     public Long getId() {
         return id;
@@ -58,6 +68,14 @@ public class Foro {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public LocalDateTime getFechaCreacion() {
+        return fechaCreacion;
+    }
+
+    public void setFechaCreacion(LocalDateTime fechaCreacion) {
+        this.fechaCreacion = fechaCreacion;
     }
 
     public LocalDateTime getLastUpdate() {
@@ -82,6 +100,14 @@ public class Foro {
 
     public void setDescripcion(String descripcion) {
         this.descripcion = descripcion;
+    }
+
+    public Usuario getAutor() {
+        return autor;
+    }
+
+    public void setAutor(Usuario autor) {
+        this.autor = autor;
     }
 
     public List<Mensaje> getMensajes() {

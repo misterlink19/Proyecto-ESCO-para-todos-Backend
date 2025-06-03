@@ -1,5 +1,6 @@
 package es.uah.acuario.escoparatodos.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.Embeddable;
 
