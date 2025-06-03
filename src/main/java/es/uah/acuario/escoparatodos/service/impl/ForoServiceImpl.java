@@ -11,6 +11,7 @@ import es.uah.acuario.escoparatodos.repository.MensajeRepository;
 import es.uah.acuario.escoparatodos.repository.UsuarioRepository;
 import es.uah.acuario.escoparatodos.service.ForoService;
 import es.uah.acuario.escoparatodos.service.LogService;
+import es.uah.acuario.escoparatodos.service.UsuarioService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -34,6 +35,8 @@ public class ForoServiceImpl implements ForoService {
 
     @Autowired
     private MensajeRepository mensajeRepository;
+    @Autowired
+    private UsuarioService usuarioService;
 
     @Override
     public List<Foro> listarForos(){
@@ -111,7 +114,7 @@ public class ForoServiceImpl implements ForoService {
         foroRepository.save(forum);
         logService.chat(email, forum);
 
-        return new MessageResponseDTO(email, dto.getContent(), timestamp);
+        return new MessageResponseDTO(email, dto.getContent(), timestamp,usuarioService.findByEmail(email).getNombre());
     }
 
     @Override
