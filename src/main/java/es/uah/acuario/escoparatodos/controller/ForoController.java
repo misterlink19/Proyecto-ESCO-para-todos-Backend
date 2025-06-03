@@ -1,6 +1,7 @@
 package es.uah.acuario.escoparatodos.controller;
 
 import es.uah.acuario.escoparatodos.dto.ForoRequest;
+import es.uah.acuario.escoparatodos.dto.MessageResponseDTO;
 import es.uah.acuario.escoparatodos.model.Foro;
 import es.uah.acuario.escoparatodos.model.Mensaje;
 import es.uah.acuario.escoparatodos.model.Usuario;
@@ -16,6 +17,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
+import java.util.ArrayList;
 import java.util.List;
 
 @Tag(name = "Foro", description = "Operaciones del foro de discusión")
@@ -115,8 +117,12 @@ public class ForoController {
             @ApiResponse(responseCode = "404", description = "Foro no encontrado o sin mensajes", useReturnTypeSchema = false, content = @Content())
     })
     @GetMapping("/{id}/mensajes")
-    public ResponseEntity<List<Mensaje>> listarMensajesDeForo(@PathVariable Long id) {
+    public ResponseEntity<List<MessageResponseDTO>> listarMensajesDeForo(@PathVariable Long id) {
         List<Mensaje> mensajes = foroService.listarMensajeDeForo(id);
-        return mensajes == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(mensajes);
+        List<MessageResponseDTO> response = new ArrayList<>();
+        mensajes.forEach(mensaje -> {
+            response.add(new MessageResponseDTO(mensaje.getId().getUsuario(),mensaje.getContenido(),mensaje.getId().getFecha(), usuarioService.findByEmail(mensaje.getId().getUsuario()).getNombre()));
+        });
+        return ResponseEntity.ok(response);
     }
 }
