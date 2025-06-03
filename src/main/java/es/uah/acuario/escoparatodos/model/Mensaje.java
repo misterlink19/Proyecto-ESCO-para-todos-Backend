@@ -1,5 +1,6 @@
 package es.uah.acuario.escoparatodos.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 
@@ -17,6 +18,7 @@ public class Mensaje {
     @ManyToOne
     @MapsId("idForo")
     @JoinColumn(name = "foro_id")
+    @JsonIgnore
     @Schema(description = "Foro al que pertenece el mensaje (relación interna)", hidden = true)
     private Foro foro;
 

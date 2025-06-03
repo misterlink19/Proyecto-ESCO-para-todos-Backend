@@ -5,6 +5,7 @@ import es.uah.acuario.escoparatodos.model.Foro;
 import es.uah.acuario.escoparatodos.model.Mensaje;
 import es.uah.acuario.escoparatodos.model.Usuario;
 import es.uah.acuario.escoparatodos.service.ForoService;
+import es.uah.acuario.escoparatodos.service.UsuarioService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -23,9 +24,11 @@ import java.util.List;
 public class ForoController {
 
     private final ForoService foroService;
+    private final UsuarioService usuarioService;
 
-    public ForoController(ForoService foroService) {
+    public ForoController(ForoService foroService, UsuarioService usuarioService) {
         this.foroService = foroService;
+        this.usuarioService = usuarioService;
     }
 
     @Operation(summary = "Listar foros")
@@ -49,8 +52,9 @@ public class ForoController {
     @Operation(summary = "Crear un foro")
     @ApiResponse(responseCode = "201", description = "Foro creado correctamente")
     @PostMapping
-    public ResponseEntity<Foro> crearForo(@RequestBody ForoRequest foro) {
-        Foro creado = foroService.crearForo(new Foro(foro.getTitulo(), foro.getDescripcion()));
+    public ResponseEntity<Foro> crearForo(@RequestBody ForoRequest foro, Principal principal) {
+        Usuario usuario = usuarioService.findByEmail(principal.getName());
+        Foro creado = foroService.crearForo(new Foro(foro.getTitulo(), foro.getDescripcion(), usuario));
         return ResponseEntity.status(201).body(creado);
     }
 

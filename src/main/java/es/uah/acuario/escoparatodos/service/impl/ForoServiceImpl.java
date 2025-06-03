@@ -107,6 +107,8 @@ public class ForoServiceImpl implements ForoService {
         message.setForo(forum);
 
         mensajeRepository.save(message);
+        forum.setLastUpdate(timestamp);
+        foroRepository.save(forum);
         logService.chat(email, forum);
 
         return new MessageResponseDTO(email, dto.getContent(), timestamp);
