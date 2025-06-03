@@ -15,6 +15,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -45,7 +46,7 @@ public class UsuarioServiceImpl implements UsuarioService, UserDetailsService {
         usuario.setEmail(request.getEmail());
         usuario.setPassword(encoder.encode(request.getPassword()));
         usuario.setRol(request.getRol());
-
+        usuario.setFechaDeRegistro(LocalDateTime.now());
         Usuario u = repo.save(usuario);
         logService.info("Usuario registrado exitosamente: " + u.getEmail());
         return u;

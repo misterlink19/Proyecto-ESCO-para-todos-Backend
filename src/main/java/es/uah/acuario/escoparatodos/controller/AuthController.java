@@ -18,6 +18,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
+import java.time.LocalDateTime;
 
 @Tag(name = "Autenticación", description = "Operaciones de login y registro")
 @RestController
@@ -81,7 +82,10 @@ public class AuthController {
         authManager.authenticate(new UsernamePasswordAuthenticationToken(req.getEmail(), req.getPassword()));
         String token = jwtUtil.generarToken(req.getEmail());
         logService.info("Usuario logueado: " + req.getEmail());
-        return ResponseEntity.ok(new AuthResponse(token,usuarioService.findByEmail(req.getEmail())));
+        Usuario u = usuarioService.findByEmail(req.getEmail());
+        u.setUltimoAcceso(LocalDateTime.now());
+        usuarioService.save(u);
+        return ResponseEntity.ok(new AuthResponse(token,u));
     }
 
     @Operation(summary = "Obtener datos del usuario autenticado", description = "Devuelve la información del usuario logueado a partir del token JWT")

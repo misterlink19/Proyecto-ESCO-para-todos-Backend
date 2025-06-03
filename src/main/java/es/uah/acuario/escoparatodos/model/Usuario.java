@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -40,6 +41,12 @@ public class Usuario {
     @OneToMany(mappedBy = "usuario")
     @JsonIgnore
     private List<PeticionGptHistorico> historico = new ArrayList<>();
+
+    @Schema(description = "Fecha y hora del último acceso del usuario", example = "2025-06-01T14:45:00")
+    private LocalDateTime ultimoAcceso;
+
+    @Schema(description = "Fecha y hora del último acceso del usuario", example = "2025-06-01T14:45:00")
+    private LocalDateTime fechaDeRegistro;
 
     @ManyToMany
     @JoinTable(
@@ -125,4 +132,19 @@ public class Usuario {
         this.competencias = competencias;
     }
 
+    public LocalDateTime getFechaDeRegistro() {
+        return fechaDeRegistro;
+    }
+
+    public void setFechaDeRegistro(LocalDateTime fechaDeRegistro) {
+        this.fechaDeRegistro = fechaDeRegistro;
+    }
+
+    public LocalDateTime getUltimoAcceso() {
+        return ultimoAcceso;
+    }
+
+    public void setUltimoAcceso(LocalDateTime ultimoAcceso) {
+        this.ultimoAcceso = ultimoAcceso;
+    }
 }

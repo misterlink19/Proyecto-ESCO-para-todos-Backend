@@ -45,7 +45,7 @@ public class EscoGptController {
 
     @GetMapping("/historico")
     @Operation(summary = "Obtener historial de un usuario")
-    public List<PeticionGptHistorico> getHistoricoByUsuario( Principal principal) {
+    public List<PeticionGptHistorico> getHistoricoByUsuario(Principal principal) {
         String email = principal.getName();
         return escoGptService.getHistoricoByUsuario(email);
     }
