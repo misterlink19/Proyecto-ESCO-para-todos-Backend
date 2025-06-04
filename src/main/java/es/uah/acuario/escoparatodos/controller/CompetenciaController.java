@@ -71,4 +71,26 @@ public class CompetenciaController {
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
+    @DeleteMapping("/eliminar")
+    @Operation(summary = "Eliminar competencia de un Usuario autenticado")
+    public ResponseEntity<Void> eliminarCompetencia(@RequestBody List<String> idsCompetencias, Principal principal) {
+        Usuario usuario = usuarioService.findByEmail(principal.getName());
+
+        if (usuario == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        for (String idCompetencia : idsCompetencias) {
+            Competencia competencia = competenciaService.obtenerPorId(idCompetencia);
+            if (competencia != null) {
+                usuario.getCompetencias().remove(competencia);
+            }
+        }
+
+        usuarioService.save(usuario);
+
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+
+
 }
