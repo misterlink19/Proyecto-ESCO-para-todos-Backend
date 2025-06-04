@@ -63,7 +63,7 @@ public class ChatController {
                 messagingTemplate.convertAndSendToUser(
                         principal.getName(),
                         "/queue/notifications",
-                        new NotificacionDTO("Nuevo mensaje en el foro \"" + foroService.obtenerForo(foroId).getTitulo() + "\"")
+                        new NotificacionDTO("Nuevo mensaje en el foro \"" + foroService.obtenerForo(foroId).getTitulo() + "\"",foroId)
                 );
                 System.out.println("Notificación enviada a " + principal.getName());
             }
