@@ -61,7 +61,7 @@ public class ChatController {
         for (Usuario u : usuarios) {
             if (!u.getEmail().equals(principal.getName())) {
                 messagingTemplate.convertAndSendToUser(
-                        principal.getName(),
+                         u.getEmail(),
                         "/queue/notifications",
                         new NotificacionDTO("Nuevo mensaje en el foro \"" + foroService.obtenerForo(foroId).getTitulo() + "\"",foroId)
                 );
