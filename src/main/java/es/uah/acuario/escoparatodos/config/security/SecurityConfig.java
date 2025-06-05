@@ -65,15 +65,19 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(List.of(
-                "http://localhost:8100",
-                "https://escoparatodos.azurewebsites.net"
-        ));// Frontend
+                "http://localhost:8100",               // Ionic Serve en navegador
+                "https://escoparatodos.azurewebsites.net", // Frontend web en Azure
+                "https://localhost",                   // Origen del WebView de Capacitor
+                "capacitor://localhost",               // Alternativa que usa Capacitor
+                "ionic://localhost"                    // Alternativa que usan versiones recientes
+        ));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
-        configuration.setAllowCredentials(true); // Si vas a enviar cookies/tokens
+        configuration.setAllowCredentials(true); // Si se envian cookies o cabeceras con credenciales
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
         return source;
     }
+
 }
